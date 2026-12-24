@@ -4,6 +4,22 @@
 
 按版本记录主要改动。日期为发布日期（UTC+8）。下载文件和验证说明见 [GitHub Releases](https://github.com/sihuangtech/probelune-mobile/releases)。
 
+## [0.1.2] - 2026-12-25
+
+### 新增
+
+- 已保存的登录过期后显示“重新登录”，并自动填好面板地址和用户名。
+
+### 变更
+
+- 更新依赖，包括 Firebase Core 5.3.0、Firebase Messaging 17.2.0 和 Mobile Scanner 7.5.1。
+- 更新 Android 构建工具：Gradle 9.5.0、Android Gradle Plugin 9.3.1 和 Kotlin 2.4.20。
+
+### 修复
+
+- 登录过期后点“重试”仍使用过期会话，因此一直失败的问题。
+- 重新登录已保存的面板时，保留它在列表中的位置和推送注册。
+
 ## [0.1.1] - 2026-11-03
 
 v0.1.1 的源码快照于 2026-11-04 更新过。
@@ -40,5 +56,6 @@ v0.1.1 的源码快照于 2026-11-04 更新过。
 - 中英文界面，以及可选的自管 FCM 推送。
 - 发布签名、隐私和推送服务配置文档。
 
+[0.1.2]: https://github.com/sihuangtech/probelune-mobile/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/sihuangtech/probelune-mobile/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/sihuangtech/probelune-mobile/releases/tag/v0.1.0

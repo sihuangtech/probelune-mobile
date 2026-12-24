@@ -4,6 +4,22 @@
 
 Notable changes, grouped by version. Dates are release dates (UTC+8). Downloads and validation notes are on [GitHub Releases](https://github.com/sihuangtech/probelune-mobile/releases).
 
+## [0.1.2] - 2026-12-25
+
+### Added
+
+- "Log in again" action when a saved session has expired, with the dashboard URL and username filled in.
+
+### Changed
+
+- Dependencies updated, including Firebase Core 5.3.0, Firebase Messaging 17.2.0 and Mobile Scanner 7.5.1.
+- Android build tools updated to Gradle 9.5.0, Android Gradle Plugin 9.3.1 and Kotlin 2.4.20.
+
+### Fixed
+
+- Retry kept failing after a session expired because it reused the expired session.
+- Logging in to a saved dashboard again keeps its position in the list and its push registration.
+
 ## [0.1.1] - 2026-11-03
 
 The v0.1.1 source snapshot was refreshed on 2026-11-04.
@@ -40,5 +56,6 @@ The v0.1.1 source snapshot was refreshed on 2026-11-04.
 - English and Simplified Chinese interface, and optional self-managed FCM push.
 - Release signing, privacy and push provider documentation.
 
+[0.1.2]: https://github.com/sihuangtech/probelune-mobile/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/sihuangtech/probelune-mobile/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/sihuangtech/probelune-mobile/releases/tag/v0.1.0
