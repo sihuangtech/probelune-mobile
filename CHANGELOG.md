@@ -4,6 +4,18 @@
 
 Notable changes, grouped by version. Dates are release dates (UTC+8). Downloads and validation notes are on [GitHub Releases](https://github.com/sihuangtech/probelune-mobile/releases).
 
+## [Unreleased]
+
+### Added
+
+- Tide panel on the overview: the water level shows the share of healthy monitors, and failing monitors are listed on it.
+
+### Changed
+
+- Overview servers and targets are grouped into lists, with one dot per probe location.
+- Monitor filters take less space: protocol types scroll in one row and the status filter is a menu.
+- Redesigned dark theme, clearer status colors, and a new look for the welcome and connect screens.
+
 ## [0.1.2] - 2026-12-25
 
 ### Added

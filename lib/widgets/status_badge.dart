@@ -10,25 +10,25 @@ class StatusBadge extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final color = switch (status) {
       'healthy' ||
-      'success' => dark ? const Color(0xff72dbc0) : const Color(0xff087f73),
+      'success' => dark ? const Color(0xff72dbc0) : const Color(0xff06604d),
       'down' ||
       'failed' ||
-      'failure' => dark ? const Color(0xffffaaa6) : const Color(0xffbd4141),
+      'failure' => dark ? const Color(0xffffaaa6) : const Color(0xffa93632),
       'partial' ||
-      'pending' => dark ? const Color(0xffffd17b) : const Color(0xffaa750e),
-      _ => dark ? const Color(0xffb7c9ce) : const Color(0xff63747a),
+      'pending' => dark ? const Color(0xffffd17b) : const Color(0xff7d5110),
+      _ => dark ? const Color(0xffb7c9ce) : const Color(0xff4d6067),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: .1),
-        borderRadius: BorderRadius.circular(12),
+        color: color.withValues(alpha: dark ? .16 : .1),
+        borderRadius: BorderRadius.circular(99),
       ),
       child: Text(
         statusText(context, status),
         style: TextStyle(
           color: color,
-          fontSize: 12,
+          fontSize: 13,
           fontWeight: FontWeight.w600,
         ),
       ),

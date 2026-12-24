@@ -101,7 +101,10 @@ class _ConnectState extends State<ConnectScreen> {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            const BrandIcon(size: 54),
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: BrandIcon(size: 54),
+            ),
             const SizedBox(height: 20),
             Text(
               message(context, 'mYourNetworkInViewa101'),
@@ -165,6 +168,7 @@ class _ConnectState extends State<ConnectScreen> {
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),
+            const SizedBox(height: 12),
             FilledButton(
               onPressed: busy ? null : save,
               child: Text(

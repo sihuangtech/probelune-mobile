@@ -7,9 +7,11 @@ import '../screens/monitor.dart';
 import '../screens/incident.dart';
 import 'status_badge.dart';
 import 'availability_history.dart';
+import 'tide_panel.dart';
 import '../screens/management.dart';
 import '../services/api.dart';
 import '../check_catalog.dart';
+import '../theme.dart';
 
 /// 首页列表展示与连接、轮询生命周期独立，避免页面状态互相耦合。
 class HomeFeed extends StatefulWidget {
@@ -139,6 +141,122 @@ class _HomeFeedState extends State<HomeFeed> {
       _ => monitorCards(widget.instance),
     },
   );
+  TextStyle? get muted => Theme.of(context).textTheme.bodySmall;
+  int get now =>
+      (data['time'] as num?)?.toInt() ??
+      DateTime.now().millisecondsSinceEpoch ~/ 1000;
+  List<Json> get probeNodes =>
+      objects(data['nodes'])
+          .where((n) => n['role'] != 'panel' && n['revoked'] != true)
+          .toList();
+  bool isOnline(Json node) =>
+      node['enabled'] == true && now - (node['last_seen'] as num? ?? 0) <= 60;
+
+  void open(Json monitor) => Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => MonitorScreen(
+        instance: widget.instance,
+        monitor: monitor,
+        offline: offline,
+      ),
+    ),
+  );
+
+  Widget heading(String key, [Widget? action]) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            message(context, key),
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
+        ),
+        ?action,
+      ],
+    ),
+  );
+
+  /// 同类条目合并到一张卡片，用分隔线代替重复的卡片边界。
+  Widget listCard(String title, List<Widget> rows) => Card(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            message(context, title),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 6),
+          for (final (index, row) in rows.indexed) ...[
+            if (index > 0) const Divider(),
+            row,
+          ],
+        ],
+      ),
+    ),
+  );
+
+  Widget monitorRow(Json m) {
+    final colors = ProbeColors.of(context);
+    return InkWell(
+      onTap: () => open(m),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    m['name'] as String,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  // 每个圆点对应一个执行位置，可直接看出是局部还是全部异常。
+                  ExcludeSemantics(
+                    child: Row(
+                      children: [
+                        for (final state in objects(m['states']).take(8))
+                          Container(
+                            width: 9,
+                            height: 9,
+                            margin: const EdgeInsets.only(right: 5),
+                            decoration: BoxDecoration(
+                              color: colors.status(state['status'] as String?),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        const SizedBox(width: 3),
+                        Expanded(
+                          child: Text(
+                            '${typeLabel(object(m['check'])['type'] as String? ?? '')}  ${latency(m)}',
+                            style: muted,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            StatusBadge(
+              m['maintenance'] == true ? 'maintenance' : m['status'] as String,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   List<Widget> monitorCards(Instance instance) {
     final list = objects(data['monitors'])
         .where(
@@ -151,117 +269,111 @@ class _HomeFeedState extends State<HomeFeed> {
                   .contains(search.toLowerCase()),
         )
         .toList();
-    final now =
-        (data['time'] as num?)?.toInt() ??
-        DateTime.now().millisecondsSinceEpoch ~/ 1000;
-    final onlineNodes = objects(data['nodes'])
-        .where(
-          (n) =>
-              n['role'] != 'panel' &&
-              n['revoked'] != true &&
-              n['enabled'] == true &&
-              now - (n['last_seen'] as num? ?? 0) <= 60,
-        )
-        .length;
-    final healthy = list.where((m) => m['status'] == 'healthy').length;
-    final issues = list
-        .where((m) => ['down', 'partial'].contains(m['status']))
-        .length;
     return [
-      Text(
-        message(context, 'mMonitorManagement436b'),
-        style: Theme.of(context).textTheme.headlineMedium,
+      heading(
+        'mMonitorManagement436b',
+        widget.instance.canEdit && !offline
+            ? IconButton.filledTonal(
+                onPressed: () => manage(null, 'add'),
+                icon: const Icon(Icons.add),
+                tooltip: message(context, 'mAddMonitorfdde'),
+              )
+            : null,
       ),
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Text(
-          '${message(context, 'mHealthy1b83')} $healthy  -  ${message(context, 'mIssues5faa')} $issues  -  ${message(context, 'mOnlineNodes6438')} $onlineNodes',
-        ),
-      ),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
+      Row(
         children: [
-          for (final type in types)
-            ChoiceChip(
-              label: Text(
-                '${typeLabel(type)} ${objects(data['monitors']).where((m) => type.isEmpty || object(m['check'])['type'] == type).length}',
+          Expanded(
+            child: TextField(
+              onChanged: (v) => setState(() => search = v),
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: message(context, 'mSearchMonitors43db'),
               ),
-              selected: selectedType == type,
-              onSelected: (_) => chooseType(type),
             ),
+          ),
+          const SizedBox(width: 8),
+          MenuAnchor(
+            menuChildren: [
+              for (final status in [
+                '',
+                'healthy',
+                'down',
+                'partial',
+                'unknown',
+                'pending',
+                'paused',
+                'archived',
+              ])
+                MenuItemButton(
+                  onPressed: () => setState(() => selectedStatus = status),
+                  child: Text(
+                    status.isEmpty
+                        ? message(context, 'mAllStatuses241b')
+                        : statusText(context, status),
+                  ),
+                ),
+            ],
+            builder: (context, menu, _) => IconButton.outlined(
+              isSelected: selectedStatus.isNotEmpty,
+              onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+              icon: const Icon(Icons.filter_list),
+              tooltip: message(context, 'mStatus7082'),
+            ),
+          ),
         ],
       ),
+      const SizedBox(height: 10),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final type in types)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  label: Text(
+                    '${typeLabel(type)} ${objects(data['monitors']).where((m) => type.isEmpty || object(m['check'])['type'] == type).length}',
+                  ),
+                  selected: selectedType == type,
+                  onSelected: (_) => chooseType(type),
+                ),
+              ),
+          ],
+        ),
+      ),
+      if (selectedStatus.isNotEmpty)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: InputChip(
+            label: Text(statusText(context, selectedStatus)),
+            onDeleted: () => setState(() => selectedStatus = ''),
+          ),
+        ),
       if (checkIntroductions.containsKey(selectedType))
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Text(message(context, checkIntroductions[selectedType]!)),
-        ),
-      const SizedBox(height: 12),
-      DropdownButtonFormField<String>(
-        initialValue: selectedStatus,
-        decoration: InputDecoration(labelText: message(context, 'mStatus7082')),
-        items: [
-          for (final status in [
-            '',
-            'healthy',
-            'down',
-            'partial',
-            'unknown',
-            'pending',
-            'paused',
-            'archived',
-          ])
-            DropdownMenuItem(
-              value: status,
-              child: status.isEmpty
-                  ? Text(message(context, 'mAllStatuses241b'))
-                  : StatusBadge(status),
-            ),
-        ],
-        onChanged: (v) => setState(() => selectedStatus = v ?? ''),
-      ),
-      const SizedBox(height: 12),
-      if (widget.instance.canEdit && !offline)
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            onPressed: () => manage(null, 'add'),
-            icon: const Icon(Icons.add),
-            label: Text(message(context, 'mAddMonitorfdde')),
+          child: Text(
+            message(context, checkIntroductions[selectedType]!),
+            style: muted,
           ),
         ),
-      TextField(
-        onChanged: (v) => setState(() => search = v),
-        decoration: InputDecoration(
-          prefixIcon: const Icon(Icons.search),
-          hintText: message(context, 'mSearchMonitors43db'),
-        ),
-      ),
       const SizedBox(height: 12),
       if (list.isEmpty) empty(),
       ...list.map(
         (m) => Card(
           key: ValueKey('${instance.url}:${m['id']}'),
           child: ListTile(
-            contentPadding: const EdgeInsets.all(16),
-            title: Text(m['name'] as String),
+            contentPadding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+            title: Text(
+              m['name'] as String,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(typeLabel(object(m['check'])['type'] as String? ?? '')),
-                Text(endpoint(object(m['check']))),
-                const SizedBox(height: 8),
-                StatusBadge(
-                  m['maintenance'] == true
-                      ? 'maintenance'
-                      : m['status'] as String,
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    '${message(context, 'mLatency267d')} ${latency(m)}',
-                  ),
+                Text(
+                  '${typeLabel(object(m['check'])['type'] as String? ?? '')}, ${endpoint(object(m['check']))}',
+                  style: muted,
                 ),
                 AvailabilityHistory(
                   key: ValueKey('${instance.url}:${instance.id}:${m['id']}'),
@@ -270,8 +382,27 @@ class _HomeFeedState extends State<HomeFeed> {
                   compact: true,
                   offline: offline,
                 ),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    StatusBadge(
+                      m['maintenance'] == true
+                          ? 'maintenance'
+                          : m['status'] as String,
+                    ),
+                    Text('${message(context, 'mLatency267d')} ${latency(m)}'),
+                  ],
+                ),
                 if (m['coverage_complete'] != true)
-                  Text(message(context, 'mIncompleteCoverage77f2')),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      message(context, 'mIncompleteCoverage77f2'),
+                      style: muted,
+                    ),
+                  ),
               ],
             ),
             trailing: widget.instance.canEdit && !offline
@@ -305,16 +436,7 @@ class _HomeFeedState extends State<HomeFeed> {
                     ],
                   )
                 : const Icon(Icons.chevron_right),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => MonitorScreen(
-                  instance: instance,
-                  monitor: m,
-                  offline: offline,
-                ),
-              ),
-            ),
+            onTap: () => open(m),
           ),
         ),
       ),
@@ -322,19 +444,13 @@ class _HomeFeedState extends State<HomeFeed> {
   }
 
   List<Widget> overviewCards() {
-    final nodes = objects(data['nodes'])
-        .where((n) => n['role'] != 'panel' && n['revoked'] != true)
-        .toList();
+    final nodes = probeNodes;
     final monitors = objects(data['monitors'])
         .where((m) => m['archived'] != true)
         .toList();
     final assigned = <String>{};
-    final cards = <Widget>[
-      Text(
-        message(context, 'mServerHealth41b9'),
-        style: Theme.of(context).textTheme.headlineMedium,
-      ),
-    ];
+    final live = monitors.where((m) => m['enabled'] == true).toList();
+    final servers = <Widget>[];
     for (final node in nodes) {
       final checks = nodes.where((n) => n['name'] == node['name']).length == 1
           ? monitors.where((m) => m['name'] == node['name']).toList()
@@ -345,56 +461,69 @@ class _HomeFeedState extends State<HomeFeed> {
             .compareTo(types.indexOf(object(b['check'])['type'] as String)),
       );
       assigned.addAll(checks.map((m) => m['id'] as String));
-      final live = checks.where((m) => m['enabled'] == true).toList();
-      final status = live.isEmpty
+      final active = checks.where((m) => m['enabled'] == true).toList();
+      final status = active.isEmpty
           ? 'unknown'
-          : live.every((m) => m['status'] == 'down')
+          : active.every((m) => m['status'] == 'down')
           ? 'down'
-          : live.any((m) => ['down', 'partial'].contains(m['status']))
+          : active.any((m) => ['down', 'partial'].contains(m['status']))
           ? 'partial'
-          : live.every(
+          : active.every(
               (m) => m['status'] == 'healthy' && m['coverage_complete'] == true,
             )
           ? 'healthy'
           : 'unknown';
-      cards.add(
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  node['name'] as String,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                StatusBadge(status),
-                const SizedBox(height: 8),
-                Text(
-                  '${message(context, 'mNodeHeartbeatf1f6')} ${timeText(node['last_seen'])}',
-                ),
-                if (checks.isEmpty) Text(message(context, 'mNoChecksa1b1')),
-                for (final m in checks)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      typeLabel(object(m['check'])['type'] as String),
-                    ),
-                    trailing: StatusBadge(m['status'] as String),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => MonitorScreen(
-                          instance: widget.instance,
-                          monitor: m,
-                          offline: offline,
+      servers.add(
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          node['name'] as String,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${message(context, 'mNodeHeartbeatf1f6')} ${timeText(node['last_seen'])}',
+                          style: muted,
+                        ),
+                      ],
                     ),
                   ),
-              ],
-            ),
+                  const SizedBox(width: 12),
+                  if (checks.isNotEmpty) StatusBadge(status),
+                ],
+              ),
+              if (checks.isEmpty)
+                Text(message(context, 'mNoChecksa1b1'), style: muted),
+              for (final m in checks)
+                InkWell(
+                  onTap: () => open(m),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            typeLabel(object(m['check'])['type'] as String),
+                          ),
+                        ),
+                        StatusBadge(m['status'] as String),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       );
@@ -402,38 +531,28 @@ class _HomeFeedState extends State<HomeFeed> {
     final remaining = monitors
         .where((m) => !assigned.contains(m['id']))
         .toList();
-    if (remaining.isNotEmpty) {
-      cards.add(Text(message(context, 'mPanelAndOtherTargetsf637')));
-    }
-    for (final m in remaining) {
-      cards.add(
-        Card(
-          child: ListTile(
-            title: Text(m['name'] as String),
-            trailing: StatusBadge(m['status'] as String),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => MonitorScreen(
-                  instance: widget.instance,
-                  monitor: m,
-                  offline: offline,
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-    return cards;
+    return [
+      TidePanel(
+        failing: live
+            .where((m) => ['down', 'partial'].contains(m['status']))
+            .toList(),
+        healthy: live.where((m) => m['status'] == 'healthy').length,
+        total: live.length,
+        onlineNodes: nodes.where(isOnline).length,
+        nodes: nodes.length,
+        onOpen: open,
+      ),
+      const SizedBox(height: 16),
+      if (remaining.isNotEmpty)
+        listCard('mPanelAndOtherTargetsf637', [
+          for (final m in remaining) monitorRow(m),
+        ]),
+      if (servers.isNotEmpty) listCard('mServerHealth41b9', servers),
+    ];
   }
 
   List<Widget> incidentCards(Instance instance) => [
-    Text(
-      message(context, 'mIncidentTimeline284d'),
-      style: Theme.of(context).textTheme.headlineMedium,
-    ),
-    const SizedBox(height: 12),
+    heading('mIncidentTimeline284d'),
     Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -459,16 +578,26 @@ class _HomeFeedState extends State<HomeFeed> {
         .map(
           (i) => Card(
             child: ListTile(
-              title: Text(i['name'] as String),
-              subtitle: Text(
-                '${timeText(i['opened_at'])}\n${message(context, (i['recovered_at'] == 0 ? 'mActived2f1' : 'mRecovered1be5'))}',
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 6,
               ),
-              isThreeLine: true,
-              trailing: Icon(
+              leading: Icon(
                 i['recovered_at'] == 0
                     ? Icons.warning_amber
                     : Icons.check_circle_outline,
+                color: ProbeColors.of(context)
+                    .status(i['recovered_at'] == 0 ? 'down' : 'healthy'),
               ),
+              title: Text(
+                i['name'] as String,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              subtitle: Text(
+                '${message(context, i['recovered_at'] == 0 ? 'mActived2f1' : 'mRecovered1be5')}, ${timeText(i['opened_at'])}',
+                style: muted,
+              ),
+              trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -485,20 +614,20 @@ class _HomeFeedState extends State<HomeFeed> {
         ),
   ];
   List<Widget> nodeCards() => [
-    Text(
-      message(context, 'mProbeNodes7d8c'),
-      style: Theme.of(context).textTheme.headlineMedium,
-    ),
-    const SizedBox(height: 12),
+    heading('mProbeNodes7d8c'),
     if (objects(data['nodes']).isEmpty) empty(),
     ...objects(data['nodes'])
         .where((n) => n['role'] != 'panel')
         .map(
           (n) => Card(
             child: ListTile(
-              title: Text(n['name'] as String),
+              title: Text(
+                n['name'] as String,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               subtitle: Text(
-                '${n['region']} - ${n['network']}\n${timeText(n['last_seen'])}',
+                '${n['region']} - ${n['network']}\n${message(context, 'mNodeHeartbeatf1f6')} ${timeText(n['last_seen'])}',
+                style: muted,
               ),
               isThreeLine: true,
               trailing: StatusBadge(

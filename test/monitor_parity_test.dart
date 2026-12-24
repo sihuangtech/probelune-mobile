@@ -72,6 +72,7 @@ void main() {
           ),
         ),
       );
+      await tester.ensureVisible(find.text('ICMP 1'));
       await tester.tap(find.text('ICMP 1'));
       await tester.pump();
       expect(find.text('Server one'), findsNothing);

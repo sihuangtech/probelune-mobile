@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../localization.dart';
 import '../models.dart';
 import '../services/api.dart';
+import '../theme.dart';
 
 class AvailabilityHistory extends StatefulWidget {
   const AvailabilityHistory({
@@ -206,13 +207,7 @@ class _AvailabilityHistoryState extends State<AvailabilityHistory> {
     }
   }
 
-  Color color(String? status) => switch (status) {
-    'healthy' => const Color(0xff19967e),
-    'partial' => const Color(0xffd9a23d),
-    'down' => const Color(0xffcb5753),
-    'incomplete' => const Color(0xff8bbeb1),
-    _ => Theme.of(context).colorScheme.surfaceContainerHighest,
-  };
+  Color color(String? status) => ProbeColors.of(context).status(status);
 
   void inspect(Json cell) {
     widget.onSelect?.call(cell);
@@ -283,7 +278,7 @@ class _AvailabilityHistoryState extends State<AvailabilityHistory> {
                     child: InkWell(
                       onTap: () => inspect(cell),
                       child: Container(
-                        height: 18,
+                        height: 22,
                         decoration: BoxDecoration(
                           color: color(cell['status'] as String?),
                           borderRadius: BorderRadius.circular(2),

@@ -10,6 +10,7 @@ import '../services/api.dart';
 import '../services/instances.dart';
 import '../services/push.dart';
 import '../widgets/home_feed.dart';
+import '../widgets/tide_panel.dart';
 import 'connect.dart';
 import 'incident.dart';
 import 'settings.dart';
@@ -164,7 +165,21 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
     final instance = widget.instances.current;
     return Scaffold(
       appBar: AppBar(
-        title: Text(message(context, 'mProbelune972d')),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              message(context, 'mProbelune972d'),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+            ),
+            if (instance != null)
+              Text(
+                Uri.parse(instance.url).host,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+          ],
+        ),
         actions: [
           PopupMenuButton<ThemeMode>(
             icon: const Icon(Icons.brightness_6_outlined),
@@ -234,28 +249,31 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
         ],
       ),
       body: instance == null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(28),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const BrandIcon(size: 70),
-                    const SizedBox(height: 24),
-                    Text(
-                      message(context, 'mEveryLocationOneClearViewd8d9'),
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: 20),
-                    if (widget.instances.error.isNotEmpty)
-                      Text(widget.instances.error),
-                    FilledButton(
-                      onPressed: connect,
-                      child: Text(
-                        message(context, 'mConnectYourDashboard68b1'),
+          ? TideBackdrop(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const BrandIcon(size: 70),
+                      const SizedBox(height: 24),
+                      Text(
+                        message(context, 'mEveryLocationOneClearViewd8d9'),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.headlineSmall,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 20),
+                      if (widget.instances.error.isNotEmpty)
+                        Text(widget.instances.error),
+                      FilledButton(
+                        onPressed: connect,
+                        child: Text(
+                          message(context, 'mConnectYourDashboard68b1'),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             )
@@ -288,11 +306,6 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
                           child: ListView(
                             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                             children: [
-                              Text(
-                                Uri.parse(instance.url).host,
-                                style: Theme.of(context).textTheme.labelLarge,
-                              ),
-                              const SizedBox(height: 8),
                               if (!offline && error.isNotEmpty) Text(error),
                               HomeFeed(
                                 key: ValueKey(identity),

@@ -8,6 +8,7 @@ import 'services/locale.dart';
 
 import 'services/instances.dart';
 import 'screens/home.dart';
+import 'theme.dart';
 
 class ProbeluneApp extends StatelessWidget {
   const ProbeluneApp({super.key, required this.instances});
@@ -19,14 +20,7 @@ class ProbeluneApp extends StatelessWidget {
       valueListenable: preferredTheme,
       builder: (context, themeMode, _) => MaterialApp(
         themeMode: themeMode,
-        darkTheme: ThemeData(
-          useMaterial3: true,
-          brightness: Brightness.dark,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xff52c5a5),
-            brightness: Brightness.dark,
-          ),
-        ),
+        darkTheme: probeTheme(Brightness.dark),
         locale: locale,
         localeListResolutionCallback: (locales, supported) =>
             resolveDeviceLocale(locales?.firstOrNull ?? const Locale('en')),
@@ -41,25 +35,7 @@ class ProbeluneApp extends StatelessWidget {
           AppLocalizations.delegate,
           ...GlobalMaterialLocalizations.delegates,
         ],
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff087f73)),
-          scaffoldBackgroundColor: const Color(0xfff5f7f3),
-          appBarTheme: const AppBarTheme(
-            backgroundColor: Color(0xfff5f7f3),
-            surfaceTintColor: Colors.transparent,
-          ),
-          inputDecorationTheme: InputDecorationTheme(
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-          ),
-          cardTheme: CardThemeData(
-            elevation: 0,
-            color: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-          ),
-        ),
+        theme: probeTheme(Brightness.light),
         home: HomeScreen(instances),
       ),
     ),
