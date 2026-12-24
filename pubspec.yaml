@@ -17,6 +17,7 @@ dependencies:
   font_awesome_flutter: ^11.0.0
   http: ^1.6.0
   intl: ^0.20.3
+  material_ui: ^1.14.0
   mobile_scanner: ^7.4.2
   package_info_plus: ^10.2.2
   qr_flutter: ^4.1.0

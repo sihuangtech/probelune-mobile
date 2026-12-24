@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 与网页面板共用的品牌色；状态色只用于表达监测结果。
 @immutable

@@ -18,6 +18,7 @@ Notable changes, grouped by version. Dates are release dates (UTC+8). Downloads 
 - Redesigned dark theme, clearer status colors, and a new look for the welcome and connect screens.
 - Dependencies updated, including Firebase Core 5.3.0, Firebase Messaging 17.2.0 and Mobile Scanner 7.5.1.
 - Android build tools updated to Gradle 9.5.0, Android Gradle Plugin 9.3.1 and Kotlin 2.4.20.
+- Interface code moved to the `material_ui` package, because Flutter deprecated its built-in Material library.
 
 ### Fixed
 

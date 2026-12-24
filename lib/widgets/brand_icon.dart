@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BrandIcon extends StatelessWidget {
   const BrandIcon({super.key, this.size = 54});

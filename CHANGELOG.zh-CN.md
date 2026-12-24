@@ -18,6 +18,7 @@
 - 重新设计深色主题，状态颜色更清晰，并更新欢迎页和连接页。
 - 更新依赖，包括 Firebase Core 5.3.0、Firebase Messaging 17.2.0 和 Mobile Scanner 7.5.1。
 - 更新 Android 构建工具：Gradle 9.5.0、Android Gradle Plugin 9.3.1 和 Kotlin 2.4.20。
+- 界面代码改用 `material_ui` 包，因为 Flutter 已弃用内置的 Material 库。
 
 ### 修复
 
