@@ -57,11 +57,6 @@ GoogleService-Info.plist
 *.keystore
 android/key.properties
 
-# Release notes are maintained on GitHub Releases.
-CHANGELOG*
-Changelog*
-changelog*
-
 # Kotlin incremental build state
 android/.kotlin/
 

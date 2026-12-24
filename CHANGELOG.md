@@ -1,0 +1,44 @@
+# Changelog
+
+[简体中文](CHANGELOG.zh-CN.md)
+
+Notable changes, grouped by version. Dates are release dates (UTC+8). Downloads and validation notes are on [GitHub Releases](https://github.com/sihuangtech/probelune-mobile/releases).
+
+## [0.1.1] - 2026-11-03
+
+The v0.1.1 source snapshot was refreshed on 2026-11-04.
+
+### Added
+
+- Native management of monitors, nodes, notification channels, maintenance windows, members, sessions and devices, according to server permissions.
+- Availability cells with configurable lookback and cell duration, and latency in monitor lists.
+- Protocol and status filters for monitors, and evidence sharing.
+- Diagnostic results grouped by run and node.
+- Interface in English, Simplified Chinese, Traditional Chinese, Japanese, Korean, German, French and Spanish.
+- Light, dark and system themes. Language and theme choices are remembered.
+- About page with version details, licenses and the source link.
+- iOS export-compliance declaration, and iPhone and iPad App Store screenshots in English and Simplified Chinese.
+
+### Changed
+
+- Application identifiers are now `cn.skstudio.probe.android` and `cn.skstudio.probe.ios`. Devices treat this as a different app from 0.1.0 builds.
+- New Probelune launcher icon and consistent product name.
+- Settings are grouped by task, with roomier navigation, monitor and history controls.
+- The selected dashboard is remembered across app restarts.
+
+### Fixed
+
+- Low contrast in history and pairing screens.
+
+## [0.1.0] - 2026-11-03
+
+### Added
+
+- Flutter client for Android and iOS with multiple dashboards and one-time pairing.
+- Monitor history and evidence, node health, incident response and in-app rechecks with cancellation.
+- Secure session and cache storage with an explicit offline state.
+- English and Simplified Chinese interface, and optional self-managed FCM push.
+- Release signing, privacy and push provider documentation.
+
+[0.1.1]: https://github.com/sihuangtech/probelune-mobile/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/sihuangtech/probelune-mobile/releases/tag/v0.1.0
