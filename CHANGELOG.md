@@ -4,26 +4,18 @@
 
 Notable changes, grouped by version. Dates are release dates (UTC+8). Downloads and validation notes are on [GitHub Releases](https://github.com/sihuangtech/probelune-mobile/releases).
 
-## [Unreleased]
+## [0.1.2] - 2026-12-25
 
 ### Added
 
 - Tide panel on the overview: the water level shows the share of healthy monitors, and failing monitors are listed on it.
+- "Log in again" action when a saved session has expired, with the dashboard URL and username filled in.
 
 ### Changed
 
 - Overview servers and targets are grouped into lists, with one dot per probe location.
 - Monitor filters take less space: protocol types scroll in one row and the status filter is a menu.
 - Redesigned dark theme, clearer status colors, and a new look for the welcome and connect screens.
-
-## [0.1.2] - 2026-12-25
-
-### Added
-
-- "Log in again" action when a saved session has expired, with the dashboard URL and username filled in.
-
-### Changed
-
 - Dependencies updated, including Firebase Core 5.3.0, Firebase Messaging 17.2.0 and Mobile Scanner 7.5.1.
 - Android build tools updated to Gradle 9.5.0, Android Gradle Plugin 9.3.1 and Kotlin 2.4.20.
 
