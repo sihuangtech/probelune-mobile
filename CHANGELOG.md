@@ -10,6 +10,7 @@ Notable changes, grouped by version. Dates are release dates (UTC+8). Downloads 
 
 - Tide panel on the overview: the water level shows the share of healthy monitors, and failing monitors are listed on it.
 - "Log in again" action when a saved session has expired, with the dashboard URL and username filled in.
+- Script and guide for building the iOS app and uploading it to App Store Connect.
 
 ### Changed
 

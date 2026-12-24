@@ -10,6 +10,8 @@ No signing secrets are committed. Without `key.properties`, release output is no
 
 Bundle ID: `cn.skstudio.probe.ios`; minimum iOS 15. Open `ios/Runner.xcworkspace`, select your signing team and correct profiles, then use `flutter build ipa`. `flutter build ios --no-codesign` only validates compilation.
 
+To build, validate and upload to App Store Connect with one command, see [Build and upload the iOS app](IOS_RELEASE.md) / [构建并上传 iOS 应用](IOS_RELEASE.zh-CN.md).
+
 Enable Push Notifications capability for a push-enabled distribution and configure APNs credentials in Firebase. The Runner entitlements use `APS_ENVIRONMENT`: development for Debug, production for Release/Profile. Verify this matches your actual provisioning profile. Keychain access is scoped to the app identifier.
 
 ## Optional Firebase

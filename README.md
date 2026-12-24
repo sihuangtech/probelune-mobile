@@ -66,7 +66,7 @@ Connect to the HTTPS origin of a running dashboard. An explicit checkbox permits
 
 Pairing: in dashboard Settings choose Pair mobile device, then scan within two minutes. Codes contain no passwords or permanent tokens. Mobile sessions last 30 days and are revocable. Removing an instance attempts remote device/session revocation and clears local data.
 
-The build commands produce an Android debug APK and an unsigned iOS app. Neither proves production signing or store readiness. See [release and push setup](docs/RELEASE.md). Release builds never silently use a debug signing key.
+The build commands produce an Android debug APK and an unsigned iOS app. Neither proves production signing or store readiness. See [release and push setup](docs/RELEASE.md) and [iOS build and upload](docs/IOS_RELEASE.md). Release builds never silently use a debug signing key.
 
 ## Development
 

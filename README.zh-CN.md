@@ -65,7 +65,7 @@ flutter build ios --no-codesign
 
 面板“设置 → 配对移动端”的二维码两分钟有效且仅用一次，不包含密码或长期令牌。移动会话有效期 30 天，可在面板撤销。删除实例会尝试撤销远程会话和设备注册，并清除本地数据。
 
-上述构建命令生成 Android 调试包和 iOS 无签名产物。[发布与推送说明](docs/RELEASE.md)包含正式签名、Firebase/APNs 与真机验收。发布构建不会自动回退到 debug 密钥；构建成功不代表推送送达或上架成功。
+上述构建命令生成 Android 调试包和 iOS 无签名产物。[发布与推送说明](docs/RELEASE.md)包含正式签名、Firebase/APNs 与真机验收；上传 App Store 见[构建并上传 iOS 应用](docs/IOS_RELEASE.zh-CN.md)。发布构建不会自动回退到 debug 密钥；构建成功不代表推送送达或上架成功。
 
 `lib/screens` 为页面，`widgets` 为复用界面，`services` 负责网络、安全存储和推送。不内置后端、不依赖同级仓库源码。依赖使用 `flutter pub add/remove/upgrade` 官方命令管理并提交锁文件。
 
