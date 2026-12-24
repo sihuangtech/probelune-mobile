@@ -4,7 +4,7 @@
 
 按版本记录主要改动。日期为发布日期（UTC+8）。下载文件和验证说明见 [GitHub Releases](https://github.com/sihuangtech/probelune-mobile/releases)。
 
-## [0.1.2] - 2026-12-25
+## [0.2.0] - 2026-12-25
 
 ### 新增
 
@@ -60,6 +60,6 @@ v0.1.1 的源码快照于 2026-11-04 更新过。
 - 中英文界面，以及可选的自管 FCM 推送。
 - 发布签名、隐私和推送服务配置文档。
 
-[0.1.2]: https://github.com/sihuangtech/probelune-mobile/compare/v0.1.1...v0.1.2
+[0.2.0]: https://github.com/sihuangtech/probelune-mobile/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/sihuangtech/probelune-mobile/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/sihuangtech/probelune-mobile/releases/tag/v0.1.0

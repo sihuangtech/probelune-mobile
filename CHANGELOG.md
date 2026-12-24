@@ -4,7 +4,7 @@
 
 Notable changes, grouped by version. Dates are release dates (UTC+8). Downloads and validation notes are on [GitHub Releases](https://github.com/sihuangtech/probelune-mobile/releases).
 
-## [0.1.2] - 2026-12-25
+## [0.2.0] - 2026-12-25
 
 ### Added
 
@@ -60,6 +60,6 @@ The v0.1.1 source snapshot was refreshed on 2026-11-04.
 - English and Simplified Chinese interface, and optional self-managed FCM push.
 - Release signing, privacy and push provider documentation.
 
-[0.1.2]: https://github.com/sihuangtech/probelune-mobile/compare/v0.1.1...v0.1.2
+[0.2.0]: https://github.com/sihuangtech/probelune-mobile/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/sihuangtech/probelune-mobile/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/sihuangtech/probelune-mobile/releases/tag/v0.1.0
