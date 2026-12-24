@@ -84,9 +84,21 @@ class Instances extends ChangeNotifier {
       expires: response['expires'] as int,
       id: response['instance_id'] as String? ?? '',
     );
-    items.removeWhere((i) => i.url == base && i.username == instance.username);
-    items.add(instance);
-    selected = items.length - 1;
+    final index = items.indexWhere(
+      (i) => i.url == base && i.username == instance.username,
+    );
+    if (index < 0) {
+      items.add(instance);
+      selected = items.length - 1;
+    } else {
+      // 重新登录只更换令牌：服务器上的推送设备不随会话失效，需要保留其标识。
+      final old = items[index];
+      if (old.id.isEmpty || old.id == instance.id) {
+        instance.deviceId = old.deviceId;
+      }
+      items[index] = instance;
+      selected = index;
+    }
     await persist();
   }
 

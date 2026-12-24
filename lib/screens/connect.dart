@@ -9,8 +9,11 @@ import '../models.dart';
 import '../services/instances.dart';
 
 class ConnectScreen extends StatefulWidget {
-  const ConnectScreen(this.instances, {super.key});
+  const ConnectScreen(this.instances, {super.key, this.expired});
   final Instances instances;
+
+  /// 登录已失效的实例；提供时预填地址和用户名，用于重新登录。
+  final Instance? expired;
   @override
   State<ConnectScreen> createState() => _ConnectState();
 }
@@ -22,6 +25,16 @@ class _ConnectState extends State<ConnectScreen> {
       code = TextEditingController();
   bool busy = false, allowHttp = false;
   String error = '';
+  @override
+  void initState() {
+    super.initState();
+    final expired = widget.expired;
+    if (expired == null) return;
+    url.text = expired.url;
+    username.text = expired.username;
+    allowHttp = Uri.parse(expired.url).scheme == 'http';
+  }
+
   @override
   void dispose() {
     url.dispose();
@@ -74,7 +87,14 @@ class _ConnectState extends State<ConnectScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(message(context, 'mConnectInstance7db6'))),
+    appBar: AppBar(
+      title: Text(
+        message(
+          context,
+          widget.expired == null ? 'mConnectInstance7db6' : 'logInAgain',
+        ),
+      ),
+    ),
     body: Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 500),
@@ -108,6 +128,7 @@ class _ConnectState extends State<ConnectScreen> {
             const SizedBox(height: 16),
             TextField(
               controller: password,
+              autofocus: widget.expired != null,
               obscureText: true,
               autofillHints: const [AutofillHints.password],
               decoration: InputDecoration(

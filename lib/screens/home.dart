@@ -24,7 +24,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
   Json data = {};
   List<Json> incidents = [];
-  bool offline = false, busy = false;
+  bool offline = false, busy = false, expired = false;
   String error = '';
   int tab = 0, savedAt = 0;
   Timer? timer;
@@ -73,6 +73,7 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
       error = '';
       savedAt = 0;
       offline = false;
+      expired = false;
       refresh();
     }
     if (mounted) setState(() {});
@@ -106,6 +107,7 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
           data = next;
           incidents = objects(values[1]);
           offline = false;
+          expired = false;
           error = '';
           savedAt = DateTime.now().millisecondsSinceEpoch;
         });
@@ -116,6 +118,8 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
         setState(() {
           error = e.toString();
           offline = true;
+          // 令牌失效后重试没有意义，必须重新登录换取新令牌。
+          expired = e is ApiException && e.status == 401;
           if (cached != null) {
             data = object(cached['data']);
             incidents = objects(data['all_incidents']);
@@ -149,9 +153,11 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> connect() => Navigator.push(
+  Future<void> connect([Instance? expired]) => Navigator.push(
     context,
-    MaterialPageRoute<void>(builder: (_) => ConnectScreen(widget.instances)),
+    MaterialPageRoute<void>(
+      builder: (_) => ConnectScreen(widget.instances, expired: expired),
+    ),
   );
   @override
   Widget build(BuildContext context) {
@@ -258,12 +264,19 @@ class _HomeState extends State<HomeScreen> with WidgetsBindingObserver {
                 if (offline)
                   MaterialBanner(
                     content: Text(
-                      '${message(context, 'mOfflineLastSnapshot32f8')}: ${timeText(savedAt ~/ 1000)}\n$error',
+                      expired
+                          ? error
+                          : '${message(context, 'mOfflineLastSnapshot32f8')}: ${timeText(savedAt ~/ 1000)}\n$error',
                     ),
                     actions: [
                       TextButton(
-                        onPressed: refresh,
-                        child: Text(message(context, 'mRetrye880')),
+                        onPressed: expired ? () => connect(instance) : refresh,
+                        child: Text(
+                          message(
+                            context,
+                            expired ? 'logInAgain' : 'mRetrye880',
+                          ),
+                        ),
                       ),
                     ],
                   ),

@@ -334,6 +334,7 @@ String localizedMessage(AppLocalizations messages, String key) => switch (key) {
   'backendeaa1941b80' => messages.backendeaa1941b80,
   'clientInvalidUrl' => messages.clientInvalidUrl,
   'clientInvalidPairingCode' => messages.clientInvalidPairingCode,
+  'logInAgain' => messages.logInAgain,
   'aboutApp' => messages.aboutApp,
   'aboutDescription' => messages.aboutDescription,
   _ => key,
