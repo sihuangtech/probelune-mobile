@@ -8,7 +8,7 @@
 | --- | --- |
 | 产品名称 | Probelune |
 | iOS Bundle ID | `cn.skstudio.probe.ios` |
-| 版本 / 构建号 | `0.1.1` / `1` |
+| 版本 / 构建号 | `0.1.2` / `2` |
 | SKU 建议 | `probelune-app`（沿用已创建 App 的 SKU） |
 | 主类别建议 | 工具 / Utilities |
 | 次类别建议 | 开发者工具 / Developer Tools |

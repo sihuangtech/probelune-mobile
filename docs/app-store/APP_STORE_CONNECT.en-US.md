@@ -8,7 +8,7 @@ Prepared on November 4, 2026. Confirm the final app name, price, privacy disclos
 | --- | --- |
 | Product | Probelune |
 | iOS Bundle ID | `cn.skstudio.probe.ios` |
-| Version / build | `0.1.1` / `1` |
+| Version / build | `0.1.2` / `2` |
 | Suggested SKU | `probelune-app` (keep the SKU of the existing App Store Connect record) |
 | Suggested primary category | Utilities |
 | Suggested secondary category | Developer Tools |
